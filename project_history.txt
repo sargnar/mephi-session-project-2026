@@ -1,0 +1,44 @@
+    1  lsblk
+    2  nmcli connection show
+    3  nmcli con mod "Wired connection 1" ipv4.addresses 192.168.1.100/24
+    4  nmcli con mod "Wired connection 1" ipv4.gateway 192.168.1.1
+    5  nmcli con mod "Wired connection 1" ipv4.dns 8.8.8.8
+    6  nmcli con mod "Wired connection 1" ipv4.method manual
+    7  nmcli connection down "Wired connection 1"
+    8  nmcli connection up "Wired connection 1"
+    9  hostnamectl set-hostname mephi-2026.domain.local
+   10  ping 8.8.8.8
+   11  ping -c 4 8.8.8.8 > /tmp/network_check.txt
+   12  ping -c 4 192.168.1.1 > /tmp/network_check.txt
+   13  sudo dnf install -y nginx tcpdump libcap-ng-utils
+   14  sudo dnf download --destdir=/tmp tcpdump
+   15  sudo rpm -i /tmp/tcpdump*.rpm
+   16  sudo fdisk /dev/sdb
+   17  sudo mkfs.ext4 -L MEPHI_DATA /dev/sdb1
+   18  sudo mkdir -p /data/mephi-web
+   19  echo "LABEL=MEPHI_DATA /data/mephi-web ext4 defaults 0 2" | sudo tee -a
+   20  sudo mount -a
+   21  sudo systemctl enable --now nginx
+   22  sudo journalctl -u nginx --since "5 minutes ago" > /tmp/nginx_recent_logs.txt
+   23  sudo groupadd mephi-devs
+   24  sudo useradd -G mephi-devs mephi-admin
+   25  sudo passwd mephi-admin
+   26  sudo chown -R mephi-admin:mephi-devs /data/mephi-web
+   27  sudo chmod -R 2775 /data/mephi-web
+   28  getenforce
+   29  sudo semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+   30  sudo restorecon -Rv /data/mephi-web
+   31  sudo chnod u-s /usr/sbin/tcpdump
+   32  sudo chmod u-s /usr/sbin/tcpdump
+   33  sudo setcap 'cap_net_raw,cap_net_admin+ep' /usr/sbin/tcpdump
+   34  getcap /usr/sbin/tcpdump
+   35  sudo -u mephi-admin tcpdump --help
+   36  echo "root" | sudo tee /etc/denied_users
+   37  sudo nano /etc/pam.d/login
+   38  sudo nano /etc/ssh/sshd_config
+   39  sudo systemctl restart sshd
+   40  sudo -u mephi-admin bash -c 'echo "Hello from Student: 369215" > /data/mephi-web/index.html'
+   41  sudo nano /etc/nginx/nginx.conf
+   42  sudo systemctl restart nginx
+   43  curl http://localhost
+   44  history > ~/project_history.txt
